@@ -201,7 +201,7 @@ export function CaseDashboardPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-teal-800">
-                          {c.categories.map(getStudentNeedLabel).join(' Â· ')}
+                          {c.categories.map(getStudentNeedLabel).join(' · ')}
                         </span>
                       </div>
                       <p className="mt-2 line-clamp-2 text-xs text-slate-600">

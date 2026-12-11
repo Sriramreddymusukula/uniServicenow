@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -260,7 +260,7 @@ export function SubmitConcernPage() {
           <p className="mt-1 text-sm text-slate-600">
             You are here as{' '}
             <span className="font-semibold text-slate-800">{currentUser.name}</span>{' '}
-            ({currentUser.id}). Take one calm step at a timeâ€”we save your draft
+            ({currentUser.id}). Take one calm step at a time — we save your draft
             automatically.
           </p>
 
@@ -475,7 +475,7 @@ export function SubmitConcernPage() {
                     <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
                     <div className="text-xs leading-relaxed">
                       <p className="text-sm font-bold text-rose-900">
-                        You are not alone â€” immediate human support is ready for you
+                        You are not alone — immediate human support is ready for you
                       </p>
                       <p className="mt-1">
                         Because you shared feelings of deep distress, UniConnect has
@@ -650,7 +650,7 @@ export function SubmitConcernPage() {
                           </span>{' '}
                           <span className="text-slate-400">
                             ({visibility === 'summary' ? 'Summary Only' : 'Full Story'})
-                            {idx === 0 ? ' â€¢ Coordinator' : ''}
+                            {idx === 0 ? ' • Coordinator' : ''}
                           </span>
                         </div>
                       );

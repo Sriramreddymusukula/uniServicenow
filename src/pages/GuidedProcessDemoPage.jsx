@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Circle, ClipboardCheck, ExternalLink, HeartHandshake, Play, RotateCcw, ShieldCheck, WalletCards } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Circle, ClipboardCheck, ExternalLink, HeartHandshake, Network, Play, RotateCcw, ShieldCheck, WalletCards } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { COORDINATOR_ROLE } from '../data/mockData';
 import { useUniConnect } from '../context/UniConnectContext';
 import { getSupportGuidance } from '../utils/supportGuidance';
 import { getStudentNeedLabel } from '../utils/studentSupportCopy';
@@ -170,11 +171,11 @@ export function GuidedProcessDemoPage() {
     return (
       <div className="page-shell guided-process-page mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <section className="guided-process-start">
-          <span className="guided-process-kicker"><Play size={14} /> Guided simulation · local prototype</span>
-          <h1 className="mt-4 font-display text-3xl text-[#203b36] sm:text-4xl">Follow one student concern all the way through.</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">Watch Maya submit a fee and sleep-stress concern, see the system create real coordinated tasks, record a billing update, and complete a consent-led referral. Each step changes the current demo data through the same actions staff and students use.</p>
+          <span className="guided-process-kicker"><Play size={14} /> Track 03 · Joined-Up Case Management</span>
+          <h1 className="mt-4 font-display text-3xl text-[#203b36] sm:text-4xl">Follow one shared case across 12 support teams.</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">Watch Maya’s fee and sleep-stress concern become a single shared Case ID, see Tuition &amp; Billing coordinate without repeating her story, and complete a privacy-safe warm referral into Counselling.</p>
           <button type="button" onClick={() => { setIncludedSuggestions([]); setStudentAgreedToReferral(false); startProcessDemo(); }} className="guided-process-primary mt-6"><RotateCcw size={16} /> Start or restart the scenario</button>
-          <p className="mt-3 text-xs text-slate-500">This is a guided simulation using local prototype data. It does not contact university systems.</p>
+          <p className="mt-3 text-xs text-slate-500">This is a guided simulation using local prototype data. It demonstrates Track 03’s shared view end to end.</p>
         </section>
       </div>
     );
@@ -286,10 +287,16 @@ export function GuidedProcessDemoPage() {
 
           {stage === 7 && caseItem && (
             <section className="guided-process-panel">
-              <p className="page-eyebrow">Admin view · campus coordination</p><h2 className="mt-1 font-display text-xl">One connected request contributes to the campus picture</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">The admin dashboard aggregates active requests, response patterns, and coordination across support teams. This case is now part of that existing prototype dataset; the demo does not invent separate analytics or contact an external service.</p>
-              <div className="guided-process-summary-grid mt-4"><div><small>Cases in current demo data</small><strong>{cases.length}</strong><span>Including Maya’s {caseItem.id}</span></div><div><small>Referral outcome</small><strong>{referral?.status || 'Pending'}</strong><span>{getStudentNeedLabel(referralTeam)}</span></div></div>
-              <button type="button" onClick={() => { switchRole('Admin'); navigate('/admin'); }} className="guided-process-primary mt-4"><ExternalLink size={15} /> Open the actual Admin dashboard</button>
+              <p className="page-eyebrow">Track 03 impact · Shared Case View</p><h2 className="mt-1 font-display text-xl">12 fragmented teams connected around one Case ID</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">Instead of a 3-week sequential handoff where Maya repeats her story at multiple desks, all teams coordinate inside <strong>{caseItem.id}</strong> while clinical privacy stays locked inside Counselling.</p>
+              <div className="guided-process-summary-grid mt-4">
+                <div><small>Before UniConnect</small><strong>3-week fragmented wait</strong><span>Story repeated at every office</span></div>
+                <div><small>With Track 03 Shared View</small><strong>1 unified Case ({caseItem.id})</strong><span>{caseItem.tasks.length} teams aligned · {referral?.status || 'Pending'} handoff</span></div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" onClick={() => { switchRole(COORDINATOR_ROLE); navigate(`/staff?case=${caseItem.id}`); }} className="guided-process-primary"><Network size={15} /> Open in Coordinator Shared View</button>
+                <button type="button" onClick={() => { switchRole('Admin'); navigate('/admin'); }} className="guided-process-secondary"><ExternalLink size={15} /> Open Admin Metrics</button>
+              </div>
               <div className="guided-process-footer mt-5"><button type="button" onClick={() => goToStage(6)} className="guided-process-back"><ArrowLeft size={15} /> Back to outcome</button><button type="button" onClick={handleExit} className="guided-process-primary">Finish demo</button></div>
             </section>
           )}

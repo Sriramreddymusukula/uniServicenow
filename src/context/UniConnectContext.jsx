@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import {
   CATEGORIES,
+  COORDINATOR_ROLE,
   INITIAL_CASES,
   INITIAL_NOTIFICATIONS,
 } from '../data/mockData';
@@ -1274,6 +1275,9 @@ export function UniConnectProvider({ children }) {
         if (roleType === 'student' && n.audience === 'student' && n.studentId === roleOrUserId) {
           return { ...n, read: true };
         }
+        if (roleType === 'coordinator' && n.audience === 'staff') {
+          return { ...n, read: true };
+        }
         if (roleType === 'staff' && n.audience === 'staff' && n.targetTeam === roleOrUserId) {
           return { ...n, read: true };
         }
@@ -1513,6 +1517,9 @@ export function UniConnectProvider({ children }) {
     if (activeRole === 'Student') return studentNotifications;
     if (activeRole === 'Admin') {
       return notifications.filter((n) => n.audience === 'admin');
+    }
+    if (activeRole === COORDINATOR_ROLE) {
+      return notifications.filter((n) => n.audience === 'staff');
     }
     return notifications.filter(
       (n) => n.audience === 'staff' && n.targetTeam === activeRole

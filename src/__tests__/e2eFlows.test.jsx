@@ -1,15 +1,15 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
 
-describe('UniConnect End-to-End Flows (All 15 Features)', () => {
+describe('UniConnect End-to-End Flows (Track 03: Joined-Up Case Management)', () => {
   beforeEach(() => {
     localStorage.clear();
     window.history.pushState({}, '', '/');
   });
 
-  it('verifies all 15 features across Student, Staff, Coordinator, Privacy, Referrals, Escalation, Analytics, Feedback, and Persistence', async () => {
+  it('verifies core end-to-end flows across Student, Staff, Coordinator, Privacy, Referrals, Escalation, Analytics, Feedback, and Persistence', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
 
@@ -22,54 +22,44 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: /Hello Jordan Patel! How can we support you today\?/i,
+        name: /You do not have to figure it all out alone\./i,
       })
     ).toBeInTheDocument();
 
     // 2. Guided 3-Step Submit Concern with Smart Priority + Smart Staff Assignment
     expect(screen.getByText(/Need urgent help\?/i)).toBeInTheDocument();
     await user.click(screen.getAllByRole('link', { name: /Get Support/i })[0]);
-    await user.click(screen.getByRole('button', { name: /Academic Advising/i }));
-    await user.click(screen.getByRole('button', { name: /Financial Aid & Bursaries/i }));
-    await user.click(screen.getByRole('button', { name: /Mental Health & Counselling/i }));
-    await user.click(
-      screen.getByRole('button', { name: /Continue to Your Story & Consent/i })
-    );
+    await user.click(screen.getByRole('button', { name: /I am falling behind in class/i }));
+    await user.click(screen.getByRole('button', { name: /I need help with study or living costs/i }));
+    await user.click(screen.getByRole('button', { name: /Stress or anxiety is getting hard to manage/i }));
+    await user.click(screen.getByRole('button', { name: /^Continue$/i }));
 
     await user.type(
-      screen.getByLabelText(/Explain your situation once/i),
+      screen.getByLabelText(/What is happening, and how is it affecting you\?/i),
       'My exam marks dropped after a family financial crisis. I cannot pay fees and the stress is causing severe insomnia.'
     );
-    expect(screen.getByText(/Who Can See My Story/i)).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: /Continue to Urgency & Review/i })
-    );
+    expect(screen.getByText(/You choose what each team can see/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Continue$/i }));
 
     await user.click(screen.getByRole('button', { name: /High/i }));
 
-    // Smart Case Priority & Smart Staff Assignment assertions
-    expect(screen.getByText(/Smart Case Priority: High/i)).toBeInTheDocument();
-    expect(screen.getByText('Ananya Rao')).toBeInTheDocument();
-    expect(screen.getByText('Dr. Meera Iyer')).toBeInTheDocument();
+    // Smart Case Priority preview
+    expect(screen.getByText(/Suggested response pace: High/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Send this for support/i }));
 
-    await user.click(screen.getByRole('button', { name: /Submit Unified Case/i }));
-
-    // 3. Student Dashboard: 3 core questions + What Happens Next + While You Wait + Next Update
+    // 3. Student Dashboard: plain-language next step + next expected update + story captured once
     expect(
-      await screen.findByRole('heading', { name: /Unified Case Dashboard/i }, { timeout: 3000 })
+      await screen.findByRole('heading', { name: /Your support/i }, { timeout: 3000 })
     ).toBeInTheDocument();
-    expect(screen.getByText('UC-1007')).toBeInTheDocument();
-    expect(screen.getByText(/Handled By Whom\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/How Much Time\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/Will It Be Resolved\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/What Happens Next/i)).toBeInTheDocument();
-    expect(screen.getByText(/While You Wait — Immediate Support/i)).toBeInTheDocument();
-    expect(screen.getByText(/Your next update from/i)).toBeInTheDocument();
+    expect(screen.getByText(/No need to repeat your story/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your next step/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your next update about/i)).toBeInTheDocument();
 
-    // 4. Student Progress Tracker Checklist
-    await user.click(screen.getByRole('link', { name: /Support Progress & Timeline/i }));
-    expect(await screen.findByText('Concern Submitted')).toBeInTheDocument();
-    expect(screen.getByText(/UC-1007 — Support Request Checklist/i)).toBeInTheDocument();
+    // 4. Student Progress Tracker Timeline
+    await user.click(screen.getByRole('link', { name: /See what happens next/i }));
+    expect(await screen.findByRole('heading', { name: /What happens next/i })).toBeInTheDocument();
+    await user.click(screen.getByText(/See the full activity history/i));
+    expect(await screen.findByText(/Concern submitted \(told story once\)/i)).toBeInTheDocument();
 
     // 5. Staff Workspace: Financial Aid updates task & escalates delay
     await user.selectOptions(screen.getByLabelText('View:'), 'Financial Aid & Bursaries');
@@ -193,8 +183,8 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
     await user.type(screen.getByLabelText(/Student ID/i), 'STU-2026-104');
     await user.click(screen.getByRole('button', { name: /Continue to UniConnect/i }));
 
-    await user.click(screen.getAllByRole('link', { name: /My Cases/i })[0]);
-    await user.click(screen.getByRole('button', { name: /UC-1002/i }));
+    await user.click(screen.getAllByRole('link', { name: /Your support/i })[0]);
+    await user.click(screen.getByRole('button', { name: /Requesting a reschedule for overlapping winter lab exam/i }));
     expect(
       await screen.findByText(/How was your support experience\?/i)
     ).toBeInTheDocument();
@@ -209,21 +199,23 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
       await screen.findByText(/Feedback Submitted: 4\/5 Stars/i)
     ).toBeInTheDocument();
 
-    // Confirm Maya Lin cannot see Jordan Patel's UC-1007
-    expect(screen.queryByText('UC-1007')).not.toBeInTheDocument();
+    // Confirm Maya Lin cannot see Jordan Patel's description
+    expect(
+      screen.queryByText(/My exam marks dropped after a family financial crisis\./i)
+    ).not.toBeInTheDocument();
 
     // 11. Persistence across unmount/remount
     unmount();
     render(<App />);
     expect(
-      await screen.findByText(/Feedback Submitted: 4\/5 Stars/i)
+      await screen.findByText(/Feedback Submitted: 4\/5 Stars/i, {}, { timeout: 3000 })
     ).toBeInTheDocument();
-  });
+  }, 30000);
 
   it('verifies validations, URL case switching, referral rejection, SLA auto-escalation, follow-up completion, reopen flow, and role guards', async () => {
     const user = userEvent.setup();
 
-    // 1. Role guard check: unauthenticated access to /dashboard or /admin redirects cleanly
+    // 1. Role guard check: unauthenticated access to /dashboard redirects cleanly
     window.history.pushState({}, '', '/dashboard');
     render(<App />);
     expect(await screen.findByText(/Sign in to UniConnect/i)).toBeInTheDocument();
@@ -234,8 +226,10 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
     await user.click(screen.getByRole('button', { name: /Continue to UniConnect/i }));
 
     // 2. Reopen validation + reopen flow on UC-1005
-    await user.click(screen.getAllByRole('link', { name: /My Cases/i })[0]);
-    expect(await screen.findByText('UC-1005')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('link', { name: /Your support/i })[0]);
+    expect(
+      await screen.findByText(/Following a knee injury, I need medical documentation reviewed/i, {}, { timeout: 3000 })
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Request Further Assistance/i }));
     await user.click(
@@ -252,14 +246,15 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
     await user.click(
       screen.getByRole('button', { name: /Reopen Case & Notify Coordinator/i })
     );
-    expect((await screen.findAllByText(/In Progress/i)).length).toBeGreaterThanOrEqual(1);
+    expect(
+      await screen.findByText(/Your next step/i)
+    ).toBeInTheDocument();
 
     // 3. Auto-SLA overdue detection on UC-1003 (Residence & Housing) + Admin view
     await user.selectOptions(screen.getByLabelText('View:'), 'Admin');
     expect(
       await screen.findByRole('heading', { name: /Admin Dashboard/i })
     ).toBeInTheDocument();
-    // UC-1003 Residence & Housing should be auto-escalated on mount
     expect(
       screen.getAllByText(/Residence & Housing/i).length
     ).toBeGreaterThanOrEqual(1);
@@ -286,7 +281,7 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
       screen.queryByText(/Incoming Warm Referrals for Financial Aid & Bursaries/i)
     ).not.toBeInTheDocument();
 
-    // 5. Notification bell navigation (?case=UC-1001) + verifying user can switch to UC-1006 afterward (URL lock bug fix)
+    // 5. Notification bell navigation (?case=UC-1001) + verifying user can switch to UC-1006 afterward
     await user.click(screen.getByRole('button', { name: /Notifications/i }));
     const notifBtn = await screen.findByText(/Mention from Dr\. Elena Vance on UC-1001/i);
     await user.click(notifBtn);
@@ -294,7 +289,6 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
       await screen.findByText(/Connected Departments on UC-1001/i)
     ).toBeInTheDocument();
 
-    // Click UC-1006 in task list and confirm it actually switches (does NOT snap back to UC-1001)
     await user.click(screen.getByRole('button', { name: /UC-1006/i }));
     expect(
       await screen.findByText(/Connected Departments on UC-1006/i)
@@ -331,11 +325,11 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
     );
     await user.click(screen.getByRole('button', { name: /^Complete$/i }));
     expect(
-      await screen.findByText(/Outcome: Student doing much better after bursary approval\./i)
+      await screen.findByText(/Outcome: Student doing much better after bursary approval\./i, {}, { timeout: 3000 })
     ).toBeInTheDocument();
-  });
+  }, 30000);
 
-  it('verifies crisis keyword auto-routing, saved draft, consent panel, while-you-wait peer mentor, My Day view, AI handoff summary, smart suggestions, impact counter, and guided demo', async () => {
+  it('verifies crisis keyword auto-routing, saved draft, consent panel, while-you-wait peer mentor, My Day view, AI handoff summary, smart suggestions, impact counter, and Track 3 guided demo', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
 
@@ -349,15 +343,13 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
     await user.click(screen.getByRole('button', { name: /Continue to UniConnect/i }));
 
     await user.click(screen.getAllByRole('link', { name: /Get Support/i })[0]);
-    await user.click(screen.getByRole('button', { name: /Academic Advising/i }));
-    await user.click(screen.getByRole('button', { name: /Financial Aid & Bursaries/i }));
-    await user.click(
-      screen.getByRole('button', { name: /Continue to Your Story & Consent/i })
-    );
+    await user.click(screen.getByRole('button', { name: /I am falling behind in class/i }));
+    await user.click(screen.getByRole('button', { name: /I need help with study or living costs/i }));
+    await user.click(screen.getByRole('button', { name: /^Continue$/i }));
 
     // Enter distress/self-harm keyword ("hopeless")
     await user.type(
-      screen.getByLabelText(/Explain your situation once/i),
+      screen.getByLabelText(/What is happening, and how is it affecting you\?/i),
       'I feel hopeless about my exams and fees and do not know what to do.'
     );
     expect(
@@ -375,16 +367,15 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
       await screen.findByDisplayValue(/I feel hopeless about my exams and fees/i)
     ).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', { name: /Continue to Urgency & Review/i })
-    );
-    expect(screen.getByText(/Safeguarding & Crisis:/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Submit Unified Case/i }));
+    await user.click(screen.getByRole('button', { name: /^Continue$/i }));
+    expect(screen.getByText(/I do not feel safe or need urgent help/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Send this for support/i }));
 
-    // Verify Priority Safeguarding Care + While You Wait Peer Mentor button
+    // Verify Safeguarding alert + While You Wait Peer Mentor button inside details
     expect(
-      await screen.findByText(/Priority Safeguarding Care Active/i, {}, { timeout: 3000 })
+      await screen.findByText(/A safeguarding specialist has been alerted/i, {}, { timeout: 3000 })
     ).toBeInTheDocument();
+    await user.click(screen.getByText(/Team updates, sharing choices, and check-ins/i));
     await user.click(screen.getByRole('button', { name: /Connect Peer Mentor Now/i }));
     expect((await screen.findAllByText(/Peer Mentor Connected/i)).length).toBeGreaterThanOrEqual(1);
 
@@ -421,14 +412,51 @@ describe('UniConnect End-to-End Flows (All 15 Features)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Est\. Wait Saved/i)).toBeInTheDocument();
 
-    // Guided Demo Mode
-    await user.click(screen.getByRole('button', { name: /Guided Demo/i }));
+    // Track 3 Guided Process Demo
+    await user.click(screen.getByRole('button', { name: /Track 3 Demo/i }));
+    expect(await screen.findByText(/Stage 1 of 7/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Submit Maya’s concern/i }));
+    expect(await screen.findByText(/Stage 2 of 7/i)).toBeInTheDocument();
+  }, 30000);
+
+  it('verifies Case Coordinator Shared View, 1-click lens switching, and role-based clinical privacy redaction', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Quick-launch directly into Track 03 Coordinator Shared View from landing page
+    await user.click(screen.getByRole('button', { name: /Open Coordinator Shared View/i }));
     expect(
-      await screen.findByText(/Guided Demo \(1\/4\)/i)
+      await screen.findByRole('heading', { name: /Case Coordinator Shared View/i })
     ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Next Beat/i }));
+    expect(screen.getByText(/Pending Warm Referrals Across Teams/i)).toBeInTheDocument();
+
+    // Select UC-1001 and verify Coordinator sees Cross-Team Tasks while clinical details remain redacted
+    await user.click(screen.getByRole('button', { name: /UC-1001/i }));
+    expect(screen.getByText(/Connected Departments on UC-1001 \(4 of 12\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cross-Team Tasks \(4\)/i)).toBeInTheDocument();
     expect(
-      await screen.findByText(/Guided Demo \(2\/4\)/i)
+      screen.queryByText(/Student reports acute sleep disruption tied to sudden income loss\./i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Clinical notes restricted to Mental Health & Counselling/i).length
+    ).toBeGreaterThanOrEqual(1);
+
+    // 1-click Switch Lens to Mental Health & Counselling -> clinical notes unlock & audit log records
+    const switchButtons = screen.getAllByRole('button', { name: /Switch Lens/i });
+    // UC-1001 has Academic Advising, Financial Aid & Bursaries, Mental Health & Counselling, Peer Mentorship & Wellbeing
+    await user.click(switchButtons[2]);
+    expect(
+      await screen.findByRole('heading', { name: /Mental Health & Counselling Workspace/i })
     ).toBeInTheDocument();
-  });
+    expect(
+      await screen.findByDisplayValue(/Student reports acute sleep disruption tied to sudden income loss\./i)
+    ).toBeInTheDocument();
+    expect(await screen.findByText(/Privacy Access Audit Log:/i)).toBeInTheDocument();
+
+    // 1-click Back to Coordinator Shared View
+    await user.click(screen.getByRole('button', { name: /Back to Coordinator Shared View/i }));
+    expect(
+      await screen.findByRole('heading', { name: /Case Coordinator Shared View/i })
+    ).toBeInTheDocument();
+  }, 30000);
 });

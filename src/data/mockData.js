@@ -208,9 +208,11 @@ export const CATEGORIES = [
   },
 ];
 
+export const COORDINATOR_ROLE = 'Case Coordinator';
+
 export const STAFF_DEPARTMENTS = CATEGORIES.map((c) => c.team);
 
-export const ROLES = ['Student', ...STAFF_DEPARTMENTS, 'Admin'];
+export const ROLES = ['Student', COORDINATOR_ROLE, ...STAFF_DEPARTMENTS, 'Admin'];
 
 export const STATUS_OPTIONS = ['Submitted', 'Assigned', 'In Progress', 'Resolved'];
 

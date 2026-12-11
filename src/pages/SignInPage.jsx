@@ -4,14 +4,17 @@ import {
   ArrowRight,
   Clock,
   Layers,
+  Network,
+  PlayCircle,
   ShieldCheck,
   Sparkles,
   UserCheck,
 } from 'lucide-react';
+import { COORDINATOR_ROLE } from '../data/mockData';
 import { useUniConnect } from '../context/UniConnectContext';
 
 export function SignInPage() {
-  const { signInStudent } = useUniConnect();
+  const { signInStudent, switchRole, startProcessDemo } = useUniConnect();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -36,6 +39,43 @@ export function SignInPage() {
 
   return (
     <div className="page-shell signin-page mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+      {/* Track 03 Pitch & Coordinator Quick-Launch Bar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-white px-5 py-4 shadow-2xs">
+        <div className="min-w-0 flex-1">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800">
+            <Network className="h-3.5 w-3.5" />
+            ServiceNow Co-Innovation Day · Track 03: Joined-Up Case Management
+          </span>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Connect 12 university support teams around one shared view — with clinical privacy boundaries and zero repeated student stories.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              switchRole(COORDINATOR_ROLE);
+              navigate('/staff');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f2942] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#163a5f]"
+          >
+            <Network className="h-3.5 w-3.5" />
+            Open Coordinator Shared View
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              startProcessDemo();
+              navigate('/guided-demo');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+          >
+            <PlayCircle className="h-3.5 w-3.5" />
+            Launch Track 3 Pitch Demo
+          </button>
+        </div>
+      </div>
+
       <div className="grid items-start gap-8 lg:grid-cols-12">
         {/* Left: Overview & 3-Step Workflow */}
         <div className="signin-context order-2 space-y-6 lg:order-1 lg:col-span-7">

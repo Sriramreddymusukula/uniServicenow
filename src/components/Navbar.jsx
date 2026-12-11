@@ -10,7 +10,7 @@ import {
   RotateCcw,
   PlayCircle,
 } from 'lucide-react';
-import { CATEGORIES, CATEGORY_GROUPS } from '../data/mockData';
+import { CATEGORIES, CATEGORY_GROUPS, COORDINATOR_ROLE } from '../data/mockData';
 import { useUniConnect } from '../context/UniConnectContext';
 import { formatDateTime } from '../utils/caseHelpers';
 
@@ -18,6 +18,7 @@ function RoleOptions() {
   return (
     <>
       <option value="Student">Student Support</option>
+      <option value={COORDINATOR_ROLE}>Case Coordinator (Shared View)</option>
       {CATEGORY_GROUPS.map((group) => (
         <optgroup key={group.id} label={`Staff — ${group.title}`}>
           {CATEGORIES.filter((c) => c.group === group.id).map((cat) => (
@@ -89,6 +90,8 @@ export function Navbar() {
         markNotificationsRead(currentUser.id, 'student');
       } else if (activeRole === 'Admin') {
         markNotificationsRead('Admin', 'admin');
+      } else if (activeRole === COORDINATOR_ROLE) {
+        markNotificationsRead(COORDINATOR_ROLE, 'coordinator');
       } else if (activeRole !== 'Student') {
         markNotificationsRead(activeRole, 'staff');
       }
@@ -163,7 +166,9 @@ export function Navbar() {
               to="/staff"
               className="rounded-lg bg-teal-50 px-3 py-1.5 text-sm font-medium text-teal-800"
             >
-              {activeRole} Workspace
+              {activeRole === COORDINATOR_ROLE
+                ? 'Track 03 · Coordinator Shared View'
+                : `${activeRole} Workspace`}
             </Link>
           )}
           {activeRole === 'Admin' && (
@@ -312,7 +317,7 @@ export function Navbar() {
             title="Start end-to-end support demo"
           >
             <PlayCircle className="h-3.5 w-3.5" />
-            <span>Process Demo</span>
+            <span>Track 3 Demo</span>
           </button>
 
           {/* Reset Demo Data */}
@@ -419,7 +424,7 @@ export function Navbar() {
                 className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 py-2 text-xs font-semibold text-teal-800"
               >
                 <PlayCircle className="h-3.5 w-3.5" />
-                Process Demo
+                Track 3 Demo
               </button>
               <button
                 type="button"
